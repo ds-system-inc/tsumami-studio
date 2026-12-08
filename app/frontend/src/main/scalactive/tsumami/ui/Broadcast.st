@@ -78,7 +78,15 @@ def unmounted(s: State): Unit = s.subs.close()
 
 def str(v: js.Dynamic): String = Fmt.str(v)
 
-def poll(s: State): Unit =
+/** 映像の一覧を読み直す(カメラの追加・相手の入室で増える). 変わったときだけ入れ替える */
+def loadSources(s: State): Unit =
+  Tauri.invoke[js.Array[String]]("broadcast_sources").foreach { v =>
+    val l = v.toList
+    if (l != s.sources.v) s.sources := l
+  }
+
+def poll(s: State): Unit = {
+  loadSources(s)
   Tauri.invoke[js.Dynamic]("broadcast_status").foreach { st =>
     val v = Status(
       st.composing.asInstanceOf[Boolean],
@@ -99,6 +107,7 @@ def poll(s: State): Unit =
       if (sceneChanged) s.ovRev := s.ovRev.v + 1
     }
   }
+}
 
 def hex(c: js.Array[Int]): String = "#" + c.toList.map(v => f"$v%02x").mkString
 
@@ -136,7 +145,6 @@ def apply(s: State, c: js.Dynamic): Unit = {
 
 def load(s: State): Unit = {
   Tauri.invoke[js.Dynamic]("broadcast_config").foreach(c => apply(s, c))
-  Tauri.invoke[js.Array[String]]("broadcast_sources").foreach(v => s.sources := v.toList)
   poll(s)
 }
 
