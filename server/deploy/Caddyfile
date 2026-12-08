@@ -1,0 +1,17 @@
+# リバースプロキシ(Caddy)の見本. 証明書(Let's Encrypt)は Caddy が取って更新する.
+# クライアントとの間は HTTP/2・HTTP/3(Safari の LL-HLS の低遅延に要る). WebSocket(/ws)・クエリ(?token=・_HLS_msn)はそのまま渡る.
+# X-Forwarded-For は Caddy が相手のアドレスで作り直す(サーバーの設定 [http] trusted_proxies = ["127.0.0.1", "::1"]).
+#
+# TURN の TLS(5349)は Caddy を通さない. 同じ証明書を使うなら certbot-deploy-hook.sh と同じように写すか、certbot で別に取る.
+
+live.example.com {
+	reverse_proxy 127.0.0.1:7700 {
+		# 溜めずにすぐ流す(LL-HLS のブロッキングの更新・部分セグメント)
+		flush_interval -1
+		transport http {
+			# ブロッキングの更新・WebSocket・録画のダウンロードで長くつながる
+			read_timeout 1h
+			write_timeout 1h
+		}
+	}
+}

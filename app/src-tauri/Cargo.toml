@@ -1,0 +1,78 @@
+[package]
+name = "tsumami-studio"
+description = "Tsumami Studio のデスクトップアプリ(Tauri)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# フロントエンドのビルド結果(app/frontend/dist)を埋め込む. 外すと Vite の開発サーバー(devUrl)を読む
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2.5", features = [] }
+
+[dependencies]
+tsumami-protocol.workspace = true
+tsumami-identity = { workspace = true, features = ["keychain"] }
+tsumami-rendezvous.workspace = true
+tsumami-renderer.workspace = true
+tsumami-engine = { workspace = true, features = ["devices"] }
+tsumami-transport.workspace = true
+tsumami-broadcast.workspace = true
+tsumami-deps.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+tauri = { version = "2.12", features = ["macos-private-api"] }
+tauri-plugin-dialog = "2"
+# 招待リンク(tsumami://)を OS から受け取る
+tauri-plugin-deep-link = "2"
+wgpu = "30"
+raw-window-handle = "0.6"
+hound = "3"
+opus = "0.4"
+sha2.workspace = true
+hex.workspace = true
+rand.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# データフォルダの既定の場所(Tauri の app_data_dir と同じ. ビルダーより前に、同じデータフォルダのアプリが起動中かを調べる)
+dirs = "7"
+# 視聴者コメント(Lounge の API を読む)
+ureq = "3"
+url = "2"
+
+[target.'cfg(unix)'.dependencies]
+# ディスクの空き容量(disk.rs)
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSGeometry", "NSArray"] }
+objc2-app-kit = { version = "0.3", features = ["NSView", "NSResponder", "NSGraphics", "NSWindow", "NSColor"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-protocols = { version = "0.32", features = ["client"] }
+# X11 のセッションの映像の子ウィンドウ(video/x11.rs)
+xcb = { version = "1.7", features = ["shape"] }
+
+[target.'cfg(windows)'.dependencies]
+# 映像の表示(video/windows.rs): DirectComposition
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_Dxgi",
+    "Win32_Storage_FileSystem",
+] }
+windows-numerics = "0.3"

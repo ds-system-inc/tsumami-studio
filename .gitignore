@@ -1,0 +1,14 @@
+/target
+**/node_modules
+app/frontend/target
+app/frontend/project/target
+app/frontend/project/project
+app/frontend/dist
+app/src-tauri/gen
+.bsp
+.metals
+.bloop
+.idea
+.DS_Store
+# 補助サーバーの実際の設定(秘密の値が入る. 見本は server/deploy/server-*.toml)
+server/deploy/server.toml

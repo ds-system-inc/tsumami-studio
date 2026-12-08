@@ -1,0 +1,19 @@
+[package]
+name = "tsumami-renderer"
+description = "wgpu による映像の描画(プレビューと配信コンポジター)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+wgpu = "30"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+# 配信の背景画像の読み込みと、名前のラベルの文字
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+ab_glyph = "0.2"

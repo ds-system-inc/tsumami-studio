@@ -1,0 +1,28 @@
+[package]
+name = "tsumami-rendezvous"
+description = "ランデブー(シグナリング・オンライン状態・友達申請の中継・STUN 応答). 補助サーバーとアプリのホストモードで共有する"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tsumami-protocol.workspace = true
+tsumami-identity.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+rand.workspace = true
+base64.workspace = true
+futures-util.workspace = true
+parking_lot.workspace = true
+data-encoding = "2"
+axum = { version = "0.8", features = ["ws"] }
+
+[target.'cfg(unix)'.dependencies]
+# 受信の時刻(SO_TIMESTAMP・recvmsg)
+libc = "0.2"
+
+[dev-dependencies]
+tokio-tungstenite = "0.26"

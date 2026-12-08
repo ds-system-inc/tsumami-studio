@@ -1,0 +1,70 @@
+[package]
+name = "tsumami-server"
+description = "補助サーバー(ランデブー・STUN・TURN・配信の受け取りと視聴・API). 誰でも自分で立てられる"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tsumami-server"
+path = "src/main.rs"
+
+[dependencies]
+tsumami-rendezvous.workspace = true
+tsumami-turn = { workspace = true, features = ["server"] }
+# 確認用に WHEP の送信を絞る(アプリの TSUMAMI_NET_LIMIT と同じ仕組み)
+tsumami-transport.workspace = true
+# AAC → Opus のリサンプラーと、ABR の H.264(OpenH264). デバイスの部分(feature devices)は使わない
+tsumami-engine.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+hex.workspace = true
+rand.workspace = true
+parking_lot.workspace = true
+# HTTP/2: Safari(AVFoundation)は HTTP/2 でないと LL-HLS の低遅延にならない
+axum = { version = "0.8", features = ["http2"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors"] }
+bytes = "1"
+toml = "1"
+# API の Webhook の署名・視聴トークン(HMAC-SHA256)
+hmac = "0.13"
+sha2 = "0.11"
+# Webhook の送り先への HTTP(S)(依存の自動ダウンロードと同じ)
+ureq = "3"
+# TLS(HTTPS と TURN の TLS). TURN クライアントと同じ ring を使う
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+# WHIP・WHEP(アプリの WebRTC と同じ str0m)
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+# RTMP の音声(AAC-LC)を PCM に戻して Opus にする(どちらもアプリと同じもの)
+symphonia = { version = "0.5", default-features = false, features = ["aac"] }
+opus = "0.4"
+# LL-HLS の Opus → AAC に使う FFmpeg を探す(アプリと同じ探し方)
+tsumami-deps.workspace = true
+# 録画のファイルを API で返す
+tokio-util = { version = "0.7", features = ["io"] }
+
+# 録画の保存先のディスクの空き
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+# 結合テスト: アプリの TURN クライアント・ランデブーへの接続で、このサーバーにつなぐ
+tsumami-identity.workspace = true
+tokio-tungstenite = "0.26"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
+# 結合テスト: アプリの WHIP クライアントで配信する
+tsumami-broadcast.workspace = true

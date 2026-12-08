@@ -1,0 +1,78 @@
+# 公開 IP のサーバー(VPS)の設定の見本(docs/11-server.md の「VPS での手順」).
+# live.example.com・203.0.113.10 は自分のドメイン・公開 IP に替える. TLS はリバースプロキシ(Caddy・nginx)で終端する形.
+# サーバー自身で TLS を終端するときは、下の [http] tls と [tls] を有効にし、[http] trusted_proxies を消す.
+# REPLACE_ の値は `openssl rand -base64 32` で作った値に替える. このファイルは root:tsumami の 640 で置く.
+
+[log]
+level = "info,str0m=warn"
+
+[http]
+# リバースプロキシだけから受ける(外には開けない)
+listen = "127.0.0.1:7700"
+public_url = "https://live.example.com"
+# リバースプロキシ(同じ機械). X-Forwarded-For を信じるのはここから来た要求だけ
+trusted_proxies = ["127.0.0.1", "::1"]
+# サーバー自身で TLS を終端するとき
+#listen = "0.0.0.0:443"
+#tls = true
+
+# TURN の TLS(と、サーバー自身で終端するときの HTTPS)の証明書. Let's Encrypt のものを読める場所に写す(certbot-deploy-hook.sh)
+[tls]
+cert = "/etc/tsumami/tls/fullchain.pem"
+key = "/etc/tsumami/tls/privkey.pem"
+
+[stun]
+listen = "0.0.0.0:3478"
+
+[turn]
+enabled = true
+realm = "live.example.com"
+tcp_listen = "0.0.0.0:3478"
+tls_listen = "0.0.0.0:5349"
+# VPS が NAT の内側(クラウドの多く)なら relay_ip に内側の IP、external_ip に公開の IP
+relay_ip = "203.0.113.10"
+#external_ip = "203.0.113.10"
+port_min = 49152
+port_max = 50151
+# サーバーの内側のネットワークへ中継させない
+allow_private_peers = false
+max_allocations = 1000
+max_allocations_per_user = 10
+max_kbps = 8000
+secrets = ["REPLACE_TURN_SECRET"]
+
+[api]
+admin_tokens = ["REPLACE_ADMIN_TOKEN"]
+# 視聴ページ・API を呼ぶブラウザのオリジン
+cors_origins = ["https://live.example.com"]
+
+[viewer]
+token_secret = "REPLACE_VIEWER_SECRET"
+require_token = true
+
+[webrtc]
+enabled = true
+udp_listen = "0.0.0.0:7701"
+public_ip = "203.0.113.10"
+
+[rtmp]
+enabled = true
+
+[hls]
+# FFmpeg: Docker のイメージには入っている. systemd なら ffmpeg の場所を書くか、アプリと同じ配布物をダウンロードする
+#ffmpeg = "/usr/local/lib/tsumami/ffmpeg/ffmpeg"
+#ffmpeg_download_dir = "/var/lib/tsumami"
+
+[recording]
+enabled = true
+dir = "/var/lib/tsumami/recordings"
+max_total_mb = 50000
+max_files = 500
+
+#[webhook]
+#url = "https://app.example.com/tsumami/hook"
+#secret = "REPLACE_WEBHOOK_SECRET"
+
+[[streams]]
+name = "main"
+key = "REPLACE_STREAM_KEY"

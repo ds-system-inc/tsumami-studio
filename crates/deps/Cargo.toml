@@ -1,0 +1,18 @@
+[package]
+name = "tsumami-deps"
+description = "外部の依存(FFmpeg など)の検出・自動ダウンロード(D12)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tsumami-identity.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+parking_lot.workspace = true
+ureq = "3"

@@ -1,0 +1,83 @@
+[package]
+name = "tsumami-engine"
+description = "メディアエンジン(音声・映像のキャプチャ・ミキサー・エンコード・録音)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# デバイス(マイク・スピーカー・カメラ・画面の取り込み)を使う部分. アプリは有効にする.
+# 補助サーバーは codec・リサンプラーなどだけを使うので無効にする(ALSA・PipeWire などの開発パッケージが要らない)
+default = ["devices"]
+devices = [
+    "dep:cpal",
+    "dep:nokhwa",
+    "dep:xcap",
+    "dep:objc2",
+    "dep:block2",
+    "dep:dispatch2",
+    "dep:objc2-foundation",
+    "dep:objc2-core-foundation",
+    "dep:objc2-core-graphics",
+    "dep:objc2-core-media",
+    "dep:objc2-core-video",
+    "dep:objc2-screen-capture-kit",
+    "dep:windows",
+    "dep:ashpd",
+    "dep:pipewire",
+    "dep:pollster",
+]
+
+[dependencies]
+tsumami-protocol.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+cpal = { version = "0.18", optional = true }
+opus = "0.4"
+nnnoiseless = { version = "0.5", default-features = false }
+realfft = "3.5"
+openh264 = "0.9"
+openh264-sys2 = "0.9"
+nokhwa = { version = "0.10", features = ["input-native"], optional = true }
+xcap = { version = "0.9", optional = true }
+symphonia = { version = "0.5", features = ["mp3", "aac", "isomp4"] }
+
+# 画面の取り込み(OS のストリーミング API. crates/engine/src/video/screen)
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", optional = true }
+block2 = { version = "0.6", optional = true }
+dispatch2 = { version = "0.3", optional = true }
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSError", "NSString", "NSValue"], optional = true }
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFDictionary", "CFCGTypes"], optional = true }
+objc2-core-graphics = { version = "0.3", features = ["CGWindow"], optional = true }
+objc2-core-media = { version = "0.3", features = ["CMSampleBuffer", "CMSync", "CMTime", "objc2-core-video"], optional = true }
+objc2-core-video = { version = "0.3", features = ["CVPixelBuffer", "CVImageBuffer", "CVBuffer", "CVReturn"], optional = true }
+objc2-screen-capture-kit = { version = "0.3", default-features = false, features = ["std", "SCStream", "SCShareableContent", "block2", "dispatch2", "objc2-core-foundation", "objc2-core-graphics", "objc2-core-media"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", optional = true, features = [
+    "Foundation",
+    "Graphics",
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Performance",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT_Graphics_Capture",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.14", default-features = false, features = ["async-io", "screencast"], optional = true }
+pipewire = { version = "0.10", optional = true }
+pollster = { version = "0.4", optional = true }

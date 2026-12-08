@@ -1,0 +1,50 @@
+# 補助サーバーを Docker で動かす見本. リポジトリのルートで:
+#
+#   docker compose -f server/deploy/docker-compose.yml up -d --build                  # サーバーだけ
+#   docker compose -f server/deploy/docker-compose.yml --profile proxy up -d --build  # Caddy(TLS)も
+#
+# 設定は server/deploy/server.toml(server-public.toml か server-lan.toml を写して値を替える. git に入れない).
+# ネットワークは host にする(Linux). TURN の relay は UDP のポートを範囲で使い、ポートの公開で 1000 個を割り当てると
+# docker-proxy と iptables の規則が増えて遅いため. また WebRTC の候補・relay の IP がホストの IP のままになる.
+
+services:
+  tsumami:
+    build:
+      context: ../..
+      dockerfile: server/deploy/Dockerfile
+    image: tsumami-server
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./server.toml:/etc/tsumami/server.toml:ro
+      # TURN の TLS・サーバー自身の HTTPS の証明書(certbot-deploy-hook.sh の写し先. コンテナのユーザーは uid 10001)
+      - /etc/tsumami/tls:/etc/tsumami/tls:ro
+      - tsumami-data:/var/lib/tsumami
+    ulimits:
+      nofile: 65536
+    stop_grace_period: 20s
+    # ポートの公開にするとき(network_mode: host を消す). relay の範囲は設定の port_min〜port_max と同じにし、狭くする
+    # ([webrtc] public_ip と [turn] external_ip にホストの IP を書く)
+    #ports:
+    #  - "7700:7700/tcp"
+    #  - "7701:7701/udp"
+    #  - "3478:3478/udp"
+    #  - "3478:3478/tcp"
+    #  - "5349:5349/tcp"
+    #  - "1935:1935/tcp"
+    #  - "50000-50099:50000-50099/udp"
+
+  caddy:
+    image: caddy:2
+    profiles: ["proxy"]
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  tsumami-data:
+  caddy-data:
+  caddy-config:

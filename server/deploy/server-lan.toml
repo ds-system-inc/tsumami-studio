@@ -1,0 +1,48 @@
+# LAN で試すときの設定の見本(docs/11-server.md の「配備」「LAN での試験」).
+# 192.168.1.10 は試験に使う Mac の IP. 自分のサーバーの LAN の IP に替える.
+# REPLACE_ の値は `openssl rand -base64 32` で作った値に替える(リポジトリに入れない).
+
+[http]
+listen = "0.0.0.0:7700"
+public_url = "http://192.168.1.10:7700"
+
+[stun]
+listen = "0.0.0.0:3478"
+
+[turn]
+enabled = true
+relay_ip = "192.168.1.10"
+port_min = 50000
+port_max = 50999
+# LAN の中の相手(通話の相手の LAN のアドレス)へも中継する
+allow_private_peers = true
+secrets = ["REPLACE_TURN_SECRET"]
+
+[api]
+admin_tokens = ["REPLACE_ADMIN_TOKEN"]
+
+[viewer]
+token_secret = "REPLACE_VIEWER_SECRET"
+
+[webrtc]
+enabled = true
+udp_listen = "0.0.0.0:7701"
+public_ip = "192.168.1.10"
+
+[rtmp]
+enabled = true
+
+[recording]
+enabled = true
+dir = "recordings"
+max_total_mb = 20000
+max_files = 200
+
+# Webhook を試すとき
+#[webhook]
+#url = "http://127.0.0.1:7790/hook"
+#secret = "REPLACE_WEBHOOK_SECRET"
+
+[[streams]]
+name = "main"
+key = "REPLACE_STREAM_KEY"

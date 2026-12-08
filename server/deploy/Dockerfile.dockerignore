@@ -1,0 +1,14 @@
+# docker build -f server/deploy/Dockerfile . のときに送らないもの
+target
+**/node_modules
+app/frontend/target
+app/frontend/project/target
+app/frontend/project/project
+app/frontend/dist
+app/src-tauri/gen
+tools/vm/local
+tools/deps/local
+.git
+**/.DS_Store
+# 実際の設定(秘密の値が入る)
+server/deploy/server.toml

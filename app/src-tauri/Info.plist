@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>カメラの映像を相手に送り、収録するために使います.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>マイクの音声を相手に送り、収録するために使います.</string>
+</dict>
+</plist>

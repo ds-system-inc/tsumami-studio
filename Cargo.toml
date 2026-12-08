@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "server", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+tsumami-protocol = { path = "crates/protocol" }
+tsumami-identity = { path = "crates/identity" }
+tsumami-rendezvous = { path = "crates/rendezvous" }
+# 既定(devices)を外す. アプリは features = ["devices"] で有効にする
+tsumami-engine = { path = "crates/engine", default-features = false }
+tsumami-renderer = { path = "crates/renderer" }
+tsumami-transport = { path = "crates/transport" }
+tsumami-broadcast = { path = "crates/broadcast" }
+tsumami-deps = { path = "crates/deps" }
+tsumami-turn = { path = "crates/turn" }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+base64 = "0.22"
+sha2 = "0.10"
+rand = "0.8"
+futures-util = "0.3"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+hex = "0.4"
+
+[profile.dev.package."*"]
+# 依存ライブラリ(コーデックなど)は最適化しておく. デバッグビルドでも音声・映像の処理が間に合うように
+opt-level = 2
+
+# 配信の合成(CPU)も、デバッグビルドで間に合うように最適化する
+[profile.dev.package.tsumami-renderer]
+opt-level = 2
+
+# 補助サーバーの ABR の縮小も同じ
+[profile.dev.package.tsumami-server]
+opt-level = 2
+
+[patch.crates-io]
+# MSVC で asm を有効にするための修正版(vendor/README.md)
+openh264-sys2 = { path = "vendor/openh264-sys2" }

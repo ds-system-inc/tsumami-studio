@@ -1,0 +1,6 @@
+# Windows PowerShell 5.1 向けのスクリプトは CRLF のまま保つ
+*.ps1 text eol=crlf
+# 取り込んだクレートは元のバイト列のまま保つ
+vendor/** -text
+# 視聴ページで配る hls.js は取得したバイト列のまま保つ(SHA-256 を docs に書いている)
+server/src/web/vendor/** -text

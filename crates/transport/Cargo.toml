@@ -1,0 +1,37 @@
+[package]
+name = "tsumami-transport"
+description = "P2P 通信(WebRTC)とランデブーへの接続"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tsumami-protocol.workspace = true
+tsumami-identity.workspace = true
+tsumami-rendezvous.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+rand.workspace = true
+serde.workspace = true
+base64.workspace = true
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+tokio-tungstenite = "0.26"
+if-addrs = "0.15"
+url = "2"
+# STUN・TURN のメッセージ(補助サーバーの TURN サーバーと共有)
+tsumami-turn.workspace = true
+# TLS の TURN(turns:). rustls は ureq と同じ ring を使う
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+# TURN の結合テストで、補助サーバーと同じ TURN サーバーを立てる
+tsumami-turn = { workspace = true, features = ["server"] }
+tracing-subscriber.workspace = true
+# TLS の TURN の結合テスト用の自己署名証明書
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
